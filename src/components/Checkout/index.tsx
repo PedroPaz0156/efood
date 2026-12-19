@@ -383,11 +383,41 @@ const Checkout = () => {
           </p>
           <Botao
             tipo="botao"
-            onClick={() => {
-              dispatch(fechar())
-              setState('delivery')
-              dispatch(limpar())
-              form.resetForm()
+            onClick={async () => {
+              await form.setTouched(
+                {
+                  payment: {
+                    card: {
+                      name: true,
+                      number: true,
+                      code: true,
+                      expires: {
+                        month: true,
+                        year: true
+                      }
+                    }
+                  }
+                },
+                true
+              )
+
+              const errors = await form.validateForm()
+
+              const hasPaymentErrors = [
+                'payment.card.name',
+                'payment.card.number',
+                'payment.card.code',
+                'payment.card.expires.month',
+                'payment.card.expires.year'
+              ].some((field) =>
+                Boolean(
+                  field.split('.').reduce((obj: any, key) => obj?.[key], errors)
+                )
+              )
+
+              if (!hasPaymentErrors) {
+                form.handleSubmit()
+              }
             }}
           >
             Concluir
