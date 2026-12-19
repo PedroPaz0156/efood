@@ -31,7 +31,9 @@ const Checkout = () => {
       address: Yup.object().shape({
         description: Yup.string().required(mensagemObrigatoria),
         city: Yup.string().required(mensagemObrigatoria),
-        zipCode: Yup.string().required(mensagemObrigatoria),
+        zipCode: Yup.string()
+          .length(8, 'O CEP precisa ter 8 caracteres')
+          .required(mensagemObrigatoria),
         number: Yup.number().required(mensagemObrigatoria),
         complement: Yup.string()
       }),
@@ -44,13 +46,18 @@ const Checkout = () => {
           number:
             state === 'payment'
               ? Yup.string()
-                  .length(16, 'O número do cartão precisa ter 16 dígitos')
+                  .matches(
+                    /^\d{16}$/,
+                    'O número do cartão precisa ter 16 dígitos'
+                  )
                   .required(mensagemObrigatoria)
               : Yup.string(),
           code:
             state === 'payment'
-              ? Yup.number().required(mensagemObrigatoria)
-              : Yup.number(),
+              ? Yup.string()
+                  .matches(/^\d{3,4}$/, 'O CVV precisa ter 3 ou 4 dígitos')
+                  .required(mensagemObrigatoria)
+              : Yup.string(),
           expires: Yup.object().shape({
             month:
               state === 'payment'
